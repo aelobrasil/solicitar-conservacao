@@ -1,7 +1,7 @@
 [
     {
         "id": "1",
-        "email": "sandroempresa.sp@gmail.com",
+        "email": "teste@hocc.com.br",
         "nome": "Arthur Teste",
         "endereco": "Rua da Conservação, 100, Bairro Hocc",
         "plano": "R$ 25",
@@ -13,7 +13,7 @@
     },
     {
         "id": "2",
-        "email": "soaresinbrasil@gmail.com",
+        "email": "pendente@hocc.com.br",
         "nome": "Cliente Pendente",
         "endereco": "Avenida da Dúvida, 50, Bairro Cheque",
         "plano": "R$ 29,90",

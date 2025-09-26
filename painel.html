@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAINEL DO EXECUTOR Hocc</title>
+    <link rel="stylesheet" href="style.css"> 
+    <style>
+        .cliente-card {
+            border: 2px solid #34495e;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+        .cliente-card button {
+            width: auto;
+            margin-right: 10px;
+            background-color: #3498db; /* Azul Hocc para gestão */
+        }
+        .cliente-card button.btn-pix {
+            background-color: #f1c40f; /* Amarelo para PIX */
+        }
+    </style>
+</head>
+<body>
+    <header style="background-color: #34495e;">
+        <h1>PAINEL DE GESTÃO - Hocc</h1>
+        <p>Controle de Assinaturas e Execução de Rota</p>
+    </header>
+
+    <main>
+        <h2>Chamados Pendentes</h2>
+        <div id="lista-clientes">
+            <p>Carregando dados dos clientes...</p>
+        </div>
+
+        <h2>Registro de Novo Cliente (Cadastro)</h2>
+        <div id="cadastro-form" class="cliente-card">
+            <input type="text" id="novo-nome" placeholder="Nome Completo" required>
+            <input type="email" id="novo-email" placeholder="Email de Cadastro" required>
+            <input type="text" id="novo-endereco" placeholder="Endereço Completo" required>
+            <select id="novo-plano" style="width: 100%; padding: 10px; margin-top: 10px;">
+                <option value="R$ 25">Plano R$ 25 (Máx. 2)</option>
+                <option value="R$ 29,90">Plano R$ 29,90 (Livre)</option>
+            </select>
+            <button onclick="cadastrarNovoCliente()">CADASTRAR E GERAR PIX</button>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // O JS para o painel será adicionado no próximo passo
+        // Por enquanto, ele apenas carrega o arquivo principal.
+    </script>
+</body>
+</html>

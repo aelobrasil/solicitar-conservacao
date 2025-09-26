@@ -1,74 +1,235 @@
-body {
-    font-family: sans-serif;
-    background-color: #f4f7f6;
-    color: #333;
-    margin: 0;
-    padding: 0;
+// VARIÁVEL GLOBAL PARA ARMAZENAR O CLIENTE ENCONTRADO NA BUSCA
+let clienteEncontrado = null;
+const whatsappEmpresa = "5514981150675"; // Formato internacional sem caracteres
+
+// ===================================================
+// LÓGICA GERAL: BUSCA E VERIFICAÇÃO DE STATUS (index.html)
+// ===================================================
+
+async function buscarAssinatura() {
+    const emailInput = document.getElementById('email-cliente').value.trim();
+    const statusClienteSection = document.getElementById('status-cliente');
+    
+    // Esconde a área de status para a nova busca
+    statusClienteSection.style.display = 'none';
+
+    if (!emailInput) {
+        alert('Por favor, insira seu email de cadastro.');
+        return;
+    }
+
+    try {
+        // 1. O SISTEMA LÊ O SEU 'BANCO DE DADOS' (clientes.json)
+        const response = await fetch('clientes.json');
+        const clientes = await response.json();
+
+        // 2. O SISTEMA PROCURA O CLIENTE PELO EMAIL
+        clienteEncontrado = clientes.find(c => c.email.toLowerCase() === emailInput.toLowerCase());
+
+        const dadosClienteDiv = document.getElementById('dados-cliente');
+        const btnSolicitar = document.getElementById('btn-solicitar');
+        const mensagemSolicitacao = document.getElementById('mensagem-solicitacao');
+        const statusChamadoP = document.getElementById('status-chamado');
+
+        if (clienteEncontrado) {
+            // Cliente encontrado, mostra a área de status
+            statusClienteSection.style.display = 'block';
+
+            // Monta a exibição dos dados do cliente
+            dadosClienteDiv.innerHTML = `
+                <p><strong>Nome:</strong> ${clienteEncontrado.nome}</p>
+                <p><strong>Endereço:</strong> ${clienteEncontrado.endereco}</p>
+                <p><strong>Plano:</strong> ${clienteEncontrado.plano} (${clienteEncontrado.chamados_mes}/${clienteEncontrado.limite_chamados} serviços usados)</p>
+            `;
+
+            // 3. O SISTEMA VERIFICA AS REGRAS Hocc (STATUS PIX e LIMITE DE CHAMADOS)
+            
+            // Variáveis de controle de fluxo
+            let podeSolicitar = false;
+            let mensagem = "";
+            let classeStatus = "";
+
+            if (clienteEncontrado.status_pix === 'PAGO') {
+                classeStatus = 'status-pago';
+                
+                // Checa o limite de chamados para o plano R$ 25
+                if (clienteEncontrado.plano === 'R$ 25' && clienteEncontrado.chamados_mes >= clienteEncontrado.limite_chamados) {
+                    // LIMITE ATINGIDO
+                    mensagem = 'Limite de serviços (2) atingido neste ciclo. Considere o Plano Livre (R$ 29,90).';
+                    classeStatus = 'status-pendente'; // Usa a classe vermelha para alerta
+                    podeSolicitar = false;
+                } else {
+                    // TUDO OK - PODE SOLICITAR
+                    mensagem = `Seu PIX está em dia. Clique abaixo para solicitar sua conservação. CNPJ PIX: 60.676.25/0001-47.`;
+                    classeStatus = 'status-pago';
+                    podeSolicitar = true;
+                }
+            } else {
+                // PIX PENDENTE - BLOQUEIA
+                classeStatus = 'status-pendente';
+                mensagem = `Seu PIX está PENDENTE. Regularize seu pagamento para solicitar o serviço. CNPJ PIX: 60.676.25/0001-47.`;
+                podeSolicitar = false;
+            }
+            
+            // Exibe o status do PIX e a mensagem de solicitação
+            dadosClienteDiv.innerHTML += `
+                <p class="mensagem-alerta ${classeStatus}">
+                    <strong>Status PIX:</strong> ${clienteEncontrado.status_pix}
+                </p>
+            `;
+            mensagemSolicitacao.textContent = mensagem;
+            mensagemSolicitacao.className = `mensagem-alerta ${classeStatus}`;
+            btnSolicitar.style.display = podeSolicitar ? 'block' : 'none';
+
+            // 4. MOSTRA O STATUS DE EXECUÇÃO
+            statusChamadoP.textContent = `Status Atual: ${clienteEncontrado.status_servico}`;
+
+
+        } else {
+            // Cliente não encontrado
+            alert('Assinante não encontrado. Verifique o email ou clique em "Cadastro da Empresa".');
+        }
+
+    } catch (error) {
+        // Se o fetch falhar (erro de CORS, arquivo não encontrado, etc.)
+        console.error('Erro ao buscar dados (Use o Live Server para testar):', error);
+        alert('Erro ao carregar dados. Tente novamente mais tarde.');
+    }
 }
 
-header {
-    background-color: #2c3e50; /* Um tom escuro (como a sua marca) */
-    color: white;
-    padding: 20px;
-    text-align: center;
+
+// FUNÇÃO SIMULADA: SOLICITAR SERVIÇO
+function solicitarServico() {
+    if (clienteEncontrado && clienteEncontrado.status_pix === 'PAGO') {
+        
+        // Simulação de sucesso da solicitação
+        alert(`Solicitação de conservação enviada para ${clienteEncontrado.endereco}. Você receberá uma mensagem de confirmação no WhatsApp.`);
+        
+        // Simula a mudança de status do serviço (Apenas na tela do cliente)
+        const statusChamadoP = document.getElementById('status-chamado');
+        statusChamadoP.textContent = 'Status Atual: AGUARDANDO (Sua solicitação foi registrada)';
+
+        // Mensagem de boas vindas no WhatsApp
+        window.open(`https://wa.me/${whatsappEmpresa}?text=Olá!%20Acabei%20de%20fazer%20uma%20solicitação%20de%20conservação%20para%20o%20email:%20${clienteEncontrado.email}.%20Obrigado!`, '_blank');
+
+        // Esconde o botão após a solicitação para evitar duplicidade
+        document.getElementById('btn-solicitar').style.display = 'none';
+        document.getElementById('mensagem-solicitacao').textContent = 'Sua solicitação foi registrada. Acompanhe o status abaixo.';
+
+        // NOTA Hocc: AQUI OCORRERIA O CÓDIGO REAL PARA SALVAR A MUDANÇA NO JSON USANDO O VERCEL SERVERLESS
+        
+    } else {
+        alert('A solicitação falhou. Seu pagamento não está em dia ou o limite de serviços foi atingido.');
+    }
 }
 
-main {
-    max-width: 600px;
-    margin: 30px auto;
-    padding: 20px;
-    background-color: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+// ===================================================
+// LÓGICA DO PAINEL DE GESTÃO (painel.html)
+// ===================================================
+
+// Função para carregar a lista de clientes no painel de gestão
+async function carregarPainelClientes() {
+    const listaClientesDiv = document.getElementById('lista-clientes');
+    
+    try {
+        const response = await fetch('clientes.json');
+        const clientes = await response.json();
+        
+        listaClientesDiv.innerHTML = ''; 
+
+        if (clientes.length === 0) {
+            listaClientesDiv.innerHTML = '<p>Nenhum cliente cadastrado ainda.</p>';
+            return;
+        }
+
+        clientes.forEach(cliente => {
+            const pixStatusClass = cliente.status_pix === 'PAGO' ? 'status-pago' : 'status-pendente';
+            const statusServico = cliente.status_servico || 'NENHUM'; 
+
+            const limiteInfo = cliente.plano === 'R$ 25' 
+                ? `${cliente.chamados_mes}/${cliente.limite_chamados} (Máx. 2)`
+                : `LIVRE (${cliente.chamados_mes} usados)`;
+
+            const cardHTML = `
+                <div class="cliente-card">
+                    <p><strong>${cliente.nome}</strong> (${cliente.email})</p>
+                    <p>Endereço: ${cliente.endereco}</p>
+                    <p>Plano: ${cliente.plano} | Usos: ${limiteInfo}</p>
+                    <p class="mensagem-alerta ${pixStatusClass}">Status PIX: ${cliente.status_pix}</p>
+                    <p><strong>Chamado:</strong> ${statusServico}</p>
+
+                    <hr style="margin: 10px 0;">
+
+                    <button class="btn-pix" onclick="mudarStatusPIX('${cliente.id}', '${cliente.status_pix}')">
+                        ${cliente.status_pix === 'PENDENTE' ? '✅ MARCAR COMO PAGO' : '❌ MARCAR COMO PENDENTE'}
+                    </button>
+                    
+                    <button onclick="mudarStatusServico('${cliente.id}', 'EM ROTA')">
+                        ${statusServico === 'EM ROTA' ? 'JÁ ESTOU EM ROTA' : 'SAIR PARA ROTA'}
+                    </button>
+                    
+                    <button onclick="mudarStatusServico('${cliente.id}', 'CONCLUIDO')">
+                        CONCLUÍDO
+                    </button>
+                </div>
+            `;
+            listaClientesDiv.innerHTML += cardHTML;
+        });
+
+    } catch (error) {
+        console.error('Erro ao carregar painel:', error);
+        listaClientesDiv.innerHTML = '<p>Erro: Não foi possível carregar a lista de clientes.</p>';
+    }
 }
 
-section {
-    margin-bottom: 20px;
-    padding: 15px 0;
-    border-bottom: 1px solid #eee;
+
+// Função para CADASTRAR NOVOS CLIENTES (simulada)
+function cadastrarNovoCliente() {
+    const nome = document.getElementById('novo-nome').value.trim();
+    const email = document.getElementById('novo-email').value.trim();
+    const endereco = document.getElementById('novo-endereco').value.trim();
+    const plano = document.getElementById('novo-plano').value;
+
+    if (!nome || !email || !endereco) {
+        alert('Preencha todos os campos do cadastro.');
+        return;
+    }
+
+    // Monta os dados do novo cliente
+    const novoClienteData = {
+        id: new Date().getTime().toString(), 
+        email: email,
+        nome: nome,
+        endereco: endereco,
+        plano: plano,
+        status_pix: "PENDENTE", 
+        data_vencimento: "A DEFINIR",
+        chamados_mes: 0,
+        limite_chamados: plano === 'R$ 25' ? 2 : 99,
+        status_servico: "NENHUM"
+    };
+
+    alert(`Cliente ${nome} (PIX PENDENTE) cadastrado com sucesso! Agora atualize manualmente o JSON e recarregue a página para gerenciar.`);
+    
+    // NOTA Hocc: AQUI O CÓDIGO REAL ENTRARIA PARA SALVAR NO JSON E ENVIAR A MENSAGEM DE BOAS-VINDAS POR WHATSAPP.
 }
 
-input, button {
-    padding: 10px;
-    margin-top: 10px;
-    width: 100%;
-    box-sizing: border-box;
-    border-radius: 4px;
-    border: 1px solid #ccc;
+
+// Funções de Gerenciamento (MUDAR STATUS) - SIMULADAS
+function mudarStatusPIX(clienteId, statusAtual) {
+    const novoStatus = statusAtual === 'PAGO' ? 'PENDENTE' : 'PAGO';
+    alert(`Ação de PIX: O status do cliente ID ${clienteId} seria alterado para: ${novoStatus}. (Aguardando implementação de escrita do Vercel)`);
+    // Aqui viria a função real para alterar o JSON
 }
 
-button {
-    background-color: #2ecc71; /* Botão de ação (Verde Hocc) */
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-weight: bold;
+function mudarStatusServico(clienteId, novoStatus) {
+    alert(`Ação de ROTA: O status do cliente ID ${clienteId} seria alterado para: ${novoStatus}. (Aguardando implementação de escrita do Vercel)`);
+    // Aqui viria a função real para alterar o JSON e incrementar a contagem de chamados
 }
 
-button:hover {
-    background-color: #27ae60;
-}
 
-.mensagem-alerta {
-    padding: 10px;
-    border-radius: 4px;
-    font-weight: bold;
-    margin-top: 10px;
-}
-
-.status-pago {
-    background-color: #d4edda;
-    color: #155724;
-}
-
-.status-pendente {
-    background-color: #f8d7da;
-    color: #721c24;
-}
-
-footer {
-    text-align: center;
-    padding: 20px;
-    margin-top: 40px;
-    color: #999;
+// Inicia o carregamento do painel apenas se estiver na página 'painel.html'
+if (window.location.pathname.includes('painel.html')) {
+    carregarPainelClientes();
 }
