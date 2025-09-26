@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitar Conservação Hocc</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>A Arraia da Conservação</h1>
+        <p>Acesse sua assinatura e solicite o serviço.</p>
+    </header>
+
+    <main>
+        <section id="busca-assinante">
+            <h2>1. Buscar Assinatura</h2>
+            <p>Insira seu email para verificar o status e solicitar a conservação.</p>
+            <input type="email" id="email-cliente" placeholder="Seu Email de Cadastro" required>
+            <button onclick="buscarAssinatura()">Verificar Status</button>
+        </section>
+
+        <section id="status-cliente" style="display: none;">
+            <h2>2. Status da sua Assinatura</h2>
+            <div id="dados-cliente">
+                </div>
+            
+            <div id="area-solicitacao">
+                <p id="mensagem-solicitacao" class="mensagem-alerta"></p>
+                <button id="btn-solicitar" style="display: none;" onclick="solicitarServico()">SOLICITAR CONSERVAÇÃO</button>
+            </div>
+
+            <h3>3. Acompanhar Chamado</h3>
+            <p id="status-chamado">Status Atual: Sem chamados abertos.</p>
+        </section>
+
+        <section id="cadastro-pix">
+            <p>Ainda não é assinante? <a href="#">Clique aqui para o PIX CNPJ da Empresa</a></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Hocc | O Ecossistema da Conservação</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[
+    {
+        "id": "1",
+        "email": "sandroempresa.sp@gmail.com",
+        "nome": "Arthur Teste",
+        "endereco": "Rua da Conservação, 100, Bairro Hocc",
+        "plano": "R$ 25",
+        "status_pix": "PAGO", 
+        "data_vencimento": "2025-10-28",
+        "chamados_mes": 0, 
+        "limite_chamados": 2,
+        "status_servico": "NENHUM"
+    },
+    {
+        "id": "2",
+        "email": "soaresinbrasil@gmail.com",
+        "nome": "Cliente Pendente",
+        "endereco": "Avenida da Dúvida, 50, Bairro Cheque",
+        "plano": "R$ 29,90",
+        "status_pix": "PENDENTE", 
+        "data_vencimento": "2025-10-28",
+        "chamados_mes": 0, 
+        "limite_chamados": 99,
+        "status_servico": "NENHUM"
+    }
+]
